@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cosmic Joker</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: black;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+    }
+    #hint {
+      position: absolute;
+      bottom: 20px;
+      width: 100%;
+      text-align: center;
+      font-family: monospace;
+      color: rgba(255,255,255,0.6);
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="hint">from chaos… a face emerges</div>  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const W = canvas.width;
+    const H = canvas.height;
+
+    // Cosmic particles
+    const particles = [];
+    const TOTAL = 6000;
+
+    // Joker face target map (simple procedural mask)
+    function jokerTarget(i) {
+      const t = i / TOTAL * Math.PI * 2;
+      const r = 180 + 60 * Math.sin(3 * t);
+      const x = W / 2 + r * Math.cos(t);
+      const y = H / 2 + r * Math.sin(t);
+      return { x, y };
+    }
+
+    for (let i = 0; i < TOTAL; i++) {
+      particles.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        tx: jokerTarget(i).x,
+        ty: jokerTarget(i).y
+      });
+    }
+
+    let phase = 0; // 0 = universe, 1 = forming face
+
+    setTimeout(() => phase = 1, 6000);
+
+    function drawGalaxy() {
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'white';
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0) p.x = W;
+        if (p.x > W) p.x = 0;
+        if (p.y < 0) p.y = H;
+        if (p.y > H) p.y = 0;
+        ctx.fillRect(p.x, p.y, 1, 1);
+      });
+    }
+
+    function formJoker() {
+      ctx.fillStyle = 'rgba(0,0,0,0.15)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgb(200,200,255)';
+      particles.forEach(p => {
+        p.x += (p.tx - p.x) * 0.02;
+        p.y += (p.ty - p.y) * 0.02;
+        ctx.fillRect(p.x, p.y, 1.5, 1.5);
+      });
+    }
+
+    function animate() {
+      if (phase === 0) drawGalaxy();
+      else formJoker();
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+
+    window.onresize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+  </script></body>
+</html>
